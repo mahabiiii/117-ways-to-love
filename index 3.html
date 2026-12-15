@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Language_of_Love — 22,186 Sentences for Sania</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Bengali:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020204;
+      color: #f4f4f6;
+      font-family: 'JetBrains Mono', monospace;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Top HUD matching video */
+    .hud-top {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    .stat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: #9ca0ad;
+      text-transform: lowercase;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-total {
+      font-size: 14px;
+      font-weight: 400;
+      color: #888c99;
+      margin-left: 4px;
+    }
+
+    /* Quote overlay */
+    .quote-overlay {
+      position: fixed;
+      left: 50%;
+      bottom: 74px;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 10;
+      width: 90%;
+      max-width: 560px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .quote-overlay.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .quote-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(19px, 4.4vw, 26px);
+      line-height: 1.38;
+      color: #f8f5f7;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.98), 0 0 30px rgba(232, 93, 142, 0.35);
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom timeline bar matching video */
+    .hud-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      padding: 12px 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to top, rgba(2, 2, 4, 0.94) 45%, rgba(2, 2, 4, 0));
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .stages {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stage-btn {
+      background: none;
+      border: none;
+      color: #6b6e7b;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.25s ease;
+    }
+
+    .stage-btn .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3a3c46;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stage-btn.done {
+      color: #b8bac4;
+    }
+
+    .stage-btn.done .dot {
+      background: #e25a8c;
+    }
+
+    .stage-btn.active {
+      color: #ffffff;
+    }
+
+    .stage-btn.active .dot {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .timer-display {
+      font-size: 12px;
+      color: #7d808c;
+      letter-spacing: 0.04em;
+    }
+
+    .hint {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 10;
+      font-size: 10px;
+      color: #686b78;
+      text-align: right;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="hud-top">
+    <div class="stat-group">
+      <div class="stat-label">sentences</div>
+      <div>
+        <span class="stat-value" id="sentence-count">0</span>
+        <span class="stat-total">/ 22,186</span>
+      </div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-label">languages</div>
+      <div>
+        <span class="stat-value" id="lang-count">0</span>
+        <span class="stat-total">/ 117</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">drag to orbit · pinch/scroll to zoom</div>
+
+  <div class="quote-overlay" id="quote-overlay">
+    <p class="quote-text">
+      Love has no language,<br />
+      yet every language knows how to express it.
+    </p>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="stages">
+      <button class="stage-btn active" data-time="0.5" id="btn-bud"><span class="dot"></span>bud</button>
+      <button class="stage-btn" data-time="3.5" id="btn-stem"><span class="dot"></span>stem</button>
+      <button class="stage-btn" data-time="7.5" id="btn-bloom"><span class="dot"></span>bloom</button>
+      <button class="stage-btn" data-time="19.0" id="btn-quote"><span class="dot"></span>quote</button>
+    </div>
+    <div class="timer-display" id="timer-display">00:00</div>
+  </div>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Index 0 = English, Index 1 = Bangla (Highlighted primary phrases)
+    // Followed by the other 115 world languages
+    const LOVE_PHRASES = [
+      "I Love You Sania",
+      "আমি তোমাকে ভালোবাসি সানিয়া",
+      "मैं तुमसे प्यार करता हूँ सानिया", "Je t'aime Sania", "Te amo Sania",
+      "Ich liebe dich Sania", "Ti amo Sania", "愛してる サニア", "사랑합니다 사니아", "我爱你 萨尼亚",
+      "أنا أحبك سانيا", "Я тебя люблю Саня", "Seni seviyorum Sania", "Σ' αγαπώ Σάνια", "Ik hou van jou Sania",
+      "Aku cinta kamu Sania", "Eu te amo Sania", "Jeg elsker dig Sania", "Minä rakastan sinua Sania", "Ég elska tig Sania",
+      "Tá grá agam duit Sania", "Rwy'n dy garu di Sania", "T'estimo Sania", "Aloha au iā 'oe Sania", "Kei te aroha au ki a koe Sania",
+      "Mi amas vin Sania", "अहं त्वयि स्निह्यामि सानिया", "মই তোমাক ভাল পাওঁ ছানিয়া", "ຂ້ອຍຮັກເຈົ້າ ຊາເນຍ", "ချစ်တယ် ဆာနီယာ",
+      "زه تا سره مینه لرم سانیا", "אני אוהב אותך סניה", "Ek het jou lief Sania", "Të dua Sania", "Maite zaitut Sania",
+      "Я цябе кахаю Саня", "Обичам те Саня", "Volim te Sania", "Miluji tě Sania", "Szeretlek Sania",
+      "Te iubesc Sania", "Jeg elsker deg Sania", "Jag älskar dig Sania", "Kocham Cię Sania", "Я тебе кохаю Саня",
+      "Мен сені сүйемін Сания", "Anh yêu em Sania", "Mahal kita Sania", "Saya cintakan awak Sania", "Nakupenda Sania",
+      "Ngiyakuthanda Sania", "Kuv hlub koj Sania", "Ndimakukonda Sania", "Ndinokuda Sania", "Mo nifẹ rẹ Sania",
+      "A hụrụ m gị n'anya Sania", "Ina son ka Sania", "Bwaan ku jeclahay Sania", "Ndiyakuthanda Sania", "Tiako ianao Sania",
+      "Мен сени сүйөм Сания", "Мен сени севаман Сания", "Men seni söýýärin Sania", "Мин сине яратам Сания", "Мин һине яратам Сания",
+      "Abdi bogoh ka anjeun Sania", "Gihigugma tika Sania", "Ou te alofa ia te oe Sania", "ʻOku ou ʻofa atu Sania", "Au domoni iko Sania",
+      "Mwen renmen ou Sania", "Munakuyki Sania", "Rohayhu Sania", "Aroha ahau ki a koe Sania", "Tha gaol agam ort Sania",
+      "Eg elski teg Sania", "Ma armastan sind Sania", "Es tevi mīlu Sania", "Aš tave myliu Sania", "Quérote Sania",
+      "Ech hunn dech gär Sania", "Inħobbok Sania", "Ik hâld fan dy Sania", "Mi kulangi Sania", "Nalingi yo Sania",
+      "Sapo lo mah Sania", "Sin jaalladha Sania", "Waan ku jeclahay Sania", "Kea u rata Sania", "Ke a go rata Sania",
+      "Ngiyakutsandza Sania", "Ndikukonda Sania", "Ndiyakuthanda Sania", "Mi omo re Sania", "Na gode Sania",
+      "მე შენ მიყვარხარ სანია", "Ես քեզ սիրում եմ Սանիա", "Mən səni sevirəm Sania", "من دوستت دارم سانیا", "میں تم سے پیار کرتا ہوں ثانیہ",
+      "म तिमीलाई माया गर्छु सानिया", "मलाई तिमी मन पर्छ सानिया", "म तँलाई माया गर्छु सानिया", "तुझ्यावर प्रेम करतो सानिया", "હું તને પ્રેમ કરું છું સાનિયા",
+      "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਸਾਨੀਆ", "நான் உன்னை காதலிக்கிறேன் சானியா", "నేను నిన్ను ప్రేమిస్తున్నాను సానియా", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಸಾನಿಯಾ", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു സാനിയ",
+      "මම ඔයාට ආදරෙයි සානියා", "ខ្ញុំស្រឡាញ់អ្នក សានីយ៉ា", "Bi te hez dikim Sania", "Ez ji te hez dikim Sania", "Ndagukunda Sania",
+      "Ndagukunda cyane Sania", "Chan rak khun Sania"
+    ];
+
+    // Scene setup
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020204);
+    scene.fog = new THREE.FogExp2(0x020204, 0.008);
+
+    // Responsive aspect framing so flower never gets cropped on mobile portrait
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const camera = new THREE.PerspectiveCamera(isPortrait ? 48 : 40, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0, 7.5, isPortrait ? 30 : 23);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      precision: 'highp'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    // Ultra-sharp Retina/4K-8K pixel density
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 2, 3));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 48;
+    controls.target.set(0, 1.5, 0);
+
+    // Ultra-HD 4K/8K-class Crisp Texture Atlas (4096 x 4200px)
+    // Ensures razor-sharp readability even when zoomed right into individual petals
+    function createUltraHDTextAtlas() {
+      const cols = 4;
+      const rows = 30;
+      const maxTexSize = renderer.capabilities.maxTextureSize || 4096;
+      const targetWidth = Math.min(maxTexSize, 4096);
+      const cellW = Math.floor(targetWidth / cols); // 1024px per cell
+      const cellH = Math.floor(cellW * 0.145);      // ~148px per cell
+      const canvas = document.createElement('canvas');
+      canvas.width = cols * cellW;
+      canvas.height = rows * cellH;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < LOVE_PHRASES.length; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const cx = col * cellW + cellW * 0.5;
+        const cy = row * cellH + cellH * 0.5;
+
+        const text = LOVE_PHRASES[i];
+        const isPrimary = (i === 0 || i === 1); // English & Bangla highlighted
+        const baseFontSize = isPrimary ? 58 : (text.length > 22 ? 44 : 52);
+
+        ctx.font = `700 ${baseFontSize}px "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+
+        // Crisp dark outline stroke so overlapping layers never bleed into unreadable blur
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = isPrimary ? 7 : 5;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+        ctx.strokeText(text, cx, cy);
+
+        // Subtle luminous halo for English & Bangla
+        if (isPrimary) {
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(text, cx, cy);
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      texture.generateMipmaps = true;
+      texture.needsUpdate = true;
+      return { texture, cols, rows };
+    }
+
+    const atlas = createUltraHDTextAtlas();
+
+    // Custom ShaderMaterial with front-facing readability & crisp alpha compositing
+    const vertexShader = /* glsl */`
+      attribute vec3 aStartPos;
+      attribute vec3 aBudPos;
+      attribute vec3 aBloomPos;
+      attribute vec4 aBudQuat;
+      attribute vec4 aBloomQuat;
+      attribute vec3 aColor;
+      attribute float aPhraseIdx;
+      attribute float aScale;
+      attribute float aDelay;
+      attribute float aIsStem;
+      attribute float aIsHighlight;
+
+      uniform float uTime;
+      uniform float uBloomProgress;
+      uniform float uStemProgress;
+      uniform float uCols;
+      uniform float uRows;
+
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vHighlight;
+
+      vec3 applyQuat(vec3 v, vec4 q) {
+        return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+      }
+
+      vec4 slerp(vec4 q1, vec4 q2, float t) {
+        float cosHalfTheta = dot(q1, q2);
+        if (cosHalfTheta < 0.0) {
+          q2 = -q2;
+          cosHalfTheta = -cosHalfTheta;
+        }
+        if (cosHalfTheta >= 0.999) {
+          return normalize(mix(q1, q2, t));
+        }
+        float halfTheta = acos(cosHalfTheta);
+        float sinHalfTheta = sqrt(1.0 - cosHalfTheta * cosHalfTheta);
+        float ratioA = sin((1.0 - t) * halfTheta) / sinHalfTheta;
+        float ratioB = sin(t * halfTheta) / sinHalfTheta;
+        return q1 * ratioA + q2 * ratioB;
+      }
+
+      float easeOutCubic(float x) {
+        return 1.0 - pow(1.0 - x, 3.0);
+      }
+
+      float easeInOutCubic(float x) {
+        return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) / 2.0;
+      }
+
+      void main() {
+        float col = mod(aPhraseIdx, uCols);
+        float row = floor(aPhraseIdx / uCols);
+        float u0 = col / uCols;
+        float u1 = (col + 1.0) / uCols;
+        float v1 = 1.0 - (row / uRows);
+        float v0 = 1.0 - ((row + 1.0) / uRows);
+        vUv = vec2(mix(u0, u1, uv.x), mix(v0, v1, uv.y));
+
+        vec3 finalPos;
+        vec4 finalQuat;
+        float alpha = 1.0;
+
+        if (aIsStem > 0.5) {
+          float growT = clamp((uStemProgress - aDelay * 0.45) / 0.55, 0.0, 1.0);
+          float e = easeOutCubic(growT);
+          finalPos = mix(vec3(0.0, -9.2, 0.0), aBloomPos, e);
+          finalQuat = aBloomQuat;
+          alpha = smoothstep(0.0, 0.25, growT);
+        } else {
+          float gatherT = clamp((uTime * 0.34 - aDelay * 0.55), 0.0, 1.0);
+          float gEase = easeOutCubic(gatherT);
+
+          float swirlAngle = (1.0 - gEase) * 4.5 + aDelay * 6.28;
+          vec3 swirledStart = vec3(
+            aStartPos.x * cos(swirlAngle) - aStartPos.z * sin(swirlAngle),
+            aStartPos.y + sin(uTime * 1.5 + aDelay * 10.0) * (1.0 - gEase) * 1.4,
+            aStartPos.x * sin(swirlAngle) + aStartPos.z * cos(swirlAngle)
+          );
+
+          vec3 budState = mix(swirledStart, aBudPos, gEase);
+          float bEase = easeInOutCubic(uBloomProgress);
+          finalPos = mix(budState, aBloomPos, bEase);
+          finalQuat = slerp(aBudQuat, aBloomQuat, bEase);
+          alpha = smoothstep(0.0, 0.18, gatherT);
+        }
+
+        // Gentle breathing wave
+        float wave = sin(uTime * 1.35 + finalPos.x * 0.45 + finalPos.z * 0.45) * 0.05;
+        finalPos.y += wave * uBloomProgress;
+
+        // Slight forward normal offset for highlighted Bangla & English so they sit cleanly on top of petals
+        vec3 localOffset = position * aScale;
+        if (aIsHighlight > 0.5) {
+          localOffset.z += 0.045;
+        }
+
+        vec3 transformed = applyQuat(localOffset, finalQuat) + finalPos;
+        vColor = aColor;
+        vAlpha = alpha;
+        vHighlight = aIsHighlight;
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+      }
+    `;
+
+    const fragmentShader = /* glsl */`
+      uniform sampler2D uAtlas;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vHighlight;
+
+      void main() {
+        vec4 tex = texture2D(uAtlas, vUv);
+        if (tex.a < 0.14 || vAlpha < 0.02) discard;
+
+        // Back-facing fragments are dimmed so mirrored text through petals never clutters front text
+        float facing = gl_FrontFacing ? 1.0 : 0.22;
+
+        if (vHighlight > 0.5) {
+          // Highlighted Bangla & English: crisp luminous white-gold / pearl pink glow
+          float pulse = 1.08 + 0.12 * sin(uTime * 2.6);
+          vec3 highlightTint = mix(vColor, vec3(1.0, 0.96, 0.98), 0.78);
+          gl_FragColor = vec4(highlightTint * tex.rgb * pulse, tex.a * vAlpha * facing);
+        } else {
+          // Supporting 115 languages: rich rose/emerald tones, slightly softer so Bangla & English pop out
+          gl_FragColor = vec4(vColor * tex.rgb * 1.05, tex.a * vAlpha * 0.72 * facing);
+        }
+      }
+    `;
+
+    // Helper: orient text plane so front face (+Z) points outward/upward toward the viewer (never backwards)
+    const dummy = new THREE.Object3D();
+    function computeOrientation(pos, outwardDir, rollAngle = 0) {
+      dummy.position.copy(pos);
+      const target = pos.clone().add(outwardDir);
+      dummy.lookAt(target);
+      dummy.rotateZ(rollAngle);
+      return dummy.quaternion.clone();
+    }
+
+    // Generate 22,186 exact sentence particles (19,386 petals + 2,800 stem/leaves)
+    const TOTAL_SENTENCES = 22186;
+    const PETAL_COUNT = 19386;
+    const STEM_COUNT = TOTAL_SENTENCES - PETAL_COUNT;
+
+    const baseGeo = new THREE.PlaneGeometry(1.18, 0.175);
+    const instancedGeo = new THREE.InstancedBufferGeometry();
+    instancedGeo.index = baseGeo.index;
+    instancedGeo.attributes.position = baseGeo.attributes.position;
+    instancedGeo.attributes.uv = baseGeo.attributes.uv;
+
+    const aStartPos = new Float32Array(TOTAL_SENTENCES * 3);
+    const aBudPos = new Float32Array(TOTAL_SENTENCES * 3);
+    const aBloomPos = new Float32Array(TOTAL_SENTENCES * 3);
+    const aBudQuat = new Float32Array(TOTAL_SENTENCES * 4);
+    const aBloomQuat = new Float32Array(TOTAL_SENTENCES * 4);
+    const aColor = new Float32Array(TOTAL_SENTENCES * 3);
+    const aPhraseIdx = new Float32Array(TOTAL_SENTENCES);
+    const aScale = new Float32Array(TOTAL_SENTENCES);
+    const aDelay = new Float32Array(TOTAL_SENTENCES);
+    const aIsStem = new Float32Array(TOTAL_SENTENCES);
+    const aIsHighlight = new Float32Array(TOTAL_SENTENCES);
+
+    const colorCore = new THREE.Color(0x9e1b4d);
+    const colorMid = new THREE.Color(0xe04882);
+    const colorTip = new THREE.Color(0xf99ec2);
+    const colorCenter = new THREE.Color(0x5eb57d);
+
+    const stemDark = new THREE.Color(0x1b5936);
+    const stemBright = new THREE.Color(0x4ade80);
+
+    // Choose phrase index: 30% highlighted English (0) or Bangla (1), 70% remaining 115 languages
+    function pickPhraseIndex(forceHighlight = false) {
+      if (forceHighlight || Math.random() < 0.30) {
+        return Math.random() < 0.5 ? 0 : 1; // 0 = "I Love You Sania", 1 = "আমি তোমাকে ভালোবাসি সানিয়া"
+      }
+      return 2 + Math.floor(Math.random() * (LOVE_PHRASES.length - 2));
+    }
+
+    let idx = 0;
+
+    // 1. Construct concentric sculpted rose petals (19,386 text sentences)
+    const layers = 14;
+    for (let l = 0; l < layers; l++) {
+      const layerFrac = l / (layers - 1);
+      const petalsInLayer = Math.floor(5 + l * 1.35);
+      const particlesPerPetal = Math.floor(PETAL_COUNT / (layers * 11.8));
+
+      for (let p = 0; p < petalsInLayer; p++) {
+        const goldenAngle = l * 2.39996 + (p / petalsInLayer) * Math.PI * 2;
+
+        for (let k = 0; k < particlesPerPetal && idx < PETAL_COUNT; k++) {
+          const u = (Math.random() * 2 - 1);
+          const v = Math.pow(Math.random(), 0.72);
+
+          const widthProfile = Math.sin(v * Math.PI * 0.88) * (0.45 + layerFrac * 0.95);
+          const localX = u * widthProfile * 1.42;
+          const localAngle = goldenAngle + localX * (0.42 - layerFrac * 0.14);
+
+          // Bud formation
+          const budR = 0.25 + layerFrac * 1.42 + v * 0.52;
+          const budY = 2.6 + v * (3.3 - layerFrac * 0.6) - Math.pow(u, 2) * 0.32;
+          const bx = Math.cos(localAngle) * budR;
+          const bz = Math.sin(localAngle) * budR;
+
+          // Full bloom rose geometry
+          const openSpread = 0.42 + Math.pow(layerFrac, 0.85) * 4.65;
+          const bloomR = openSpread + v * (1.75 + layerFrac * 2.65);
+          const cupCurve = Math.sin(v * Math.PI) * (1.25 - layerFrac * 0.62);
+          const rimCurl = Math.pow(v, 3.0) * layerFrac * 1.28;
+          const bloomY = 3.1 + cupCurve - layerFrac * 1.50 - rimCurl + (1 - Math.abs(u)) * 0.32;
+
+          const fx = Math.cos(localAngle) * bloomR;
+          const fz = Math.sin(localAngle) * bloomR;
+
+          const startR = 9.0 + Math.random() * 14.0;
+          const startTheta = Math.random() * Math.PI * 2;
+          aStartPos[idx * 3] = Math.cos(startTheta) * startR;
+          aStartPos[idx * 3 + 1] = 2.5 + (Math.random() - 0.5) * 14.0;
+          aStartPos[idx * 3 + 2] = Math.sin(startTheta) * startR;
+
+          aBudPos[idx * 3] = bx;
+          aBudPos[idx * 3 + 1] = budY;
+          aBudPos[idx * 3 + 2] = bz;
+
+          aBloomPos[idx * 3] = fx;
+          aBloomPos[idx * 3 + 1] = bloomY;
+          aBloomPos[idx * 3 + 2] = fz;
+
+          // Outward-facing surface normals so text is upright and readable from outside
+          const outwardBud = new THREE.Vector3(Math.cos(localAngle), 0.32, Math.sin(localAngle)).normalize();
+          const qBud = computeOrientation(new THREE.Vector3(bx, budY, bz), outwardBud, u * 0.18);
+
+          const outwardBloom = new THREE.Vector3(
+            Math.cos(localAngle) * (0.45 + layerFrac * 0.55),
+            0.85 - layerFrac * 0.42,
+            Math.sin(localAngle) * (0.45 + layerFrac * 0.55)
+          ).normalize();
+          const qBloom = computeOrientation(new THREE.Vector3(fx, bloomY, fz), outwardBloom, u * 0.25);
+
+          aBudQuat[idx * 4] = qBud.x;
+          aBudQuat[idx * 4 + 1] = qBud.y;
+          aBudQuat[idx * 4 + 2] = qBud.z;
+          aBudQuat[idx * 4 + 3] = qBud.w;
+
+          aBloomQuat[idx * 4] = qBloom.x;
+          aBloomQuat[idx * 4 + 1] = qBloom.y;
+          aBloomQuat[idx * 4 + 2] = qBloom.z;
+          aBloomQuat[idx * 4 + 3] = qBloom.w;
+
+          const col = new THREE.Color();
+          if (l === 0 && v < 0.35) {
+            col.copy(colorCenter).lerp(colorCore, v / 0.35);
+          } else if (v < 0.55) {
+            col.copy(colorCore).lerp(colorMid, v / 0.55);
+          } else {
+            col.copy(colorMid).lerp(colorTip, (v - 0.55) / 0.45);
+          }
+          col.offsetHSL((Math.random() - 0.5) * 0.015, 0.03, (Math.random() - 0.5) * 0.06);
+
+          aColor[idx * 3] = col.r;
+          aColor[idx * 3 + 1] = col.g;
+          aColor[idx * 3 + 2] = col.b;
+
+          // Make upper/outer visible ridges extra rich in highlighted Bangla & English
+          const preferHighlight = (v > 0.62 && Math.random() < 0.45);
+          const phraseIdx = pickPhraseIndex(preferHighlight);
+          const isHigh = (phraseIdx === 0 || phraseIdx === 1) ? 1.0 : 0.0;
+
+          aPhraseIdx[idx] = phraseIdx;
+          aIsHighlight[idx] = isHigh;
+          // Highlighted Bangla & English are noticeably larger & bolder for instant readability
+          aScale[idx] = isHigh > 0.5
+            ? (0.76 + v * 0.48)
+            : (0.46 + v * 0.36);
+
+          aDelay[idx] = layerFrac * 0.65 + Math.random() * 0.35;
+          aIsStem[idx] = 0.0;
+
+          idx++;
+        }
+      }
+    }
+
+    while (idx < PETAL_COUNT) {
+      const angle = Math.random() * Math.PI * 2;
+      const r = 1.5 + Math.random() * 4.5;
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      const y = 2.6 + Math.sin(r * 0.5) * 1.0;
+
+      aStartPos.set([x * 3, y + 4, z * 3], idx * 3);
+      aBudPos.set([x * 0.3, y + 1.2, z * 0.3], idx * 3);
+      aBloomPos.set([x, y, z], idx * 3);
+
+      const q = computeOrientation(new THREE.Vector3(x, y, z), new THREE.Vector3(x * 0.4, 1, z * 0.4).normalize(), 0);
+      aBudQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+      aBloomQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+
+      aColor.set([colorMid.r, colorMid.g, colorMid.b], idx * 3);
+      const phraseIdx = pickPhraseIndex(false);
+      const isHigh = (phraseIdx === 0 || phraseIdx === 1) ? 1.0 : 0.0;
+      aPhraseIdx[idx] = phraseIdx;
+      aIsHighlight[idx] = isHigh;
+      aScale[idx] = isHigh > 0.5 ? 0.85 : 0.56;
+      aDelay[idx] = Math.random();
+      aIsStem[idx] = 0.0;
+      idx++;
+    }
+
+    // 2. Construct Green Stem & 3 Sculpted Serrated Leaves (2,800 sentences)
+    for (let s = 0; s < STEM_COUNT && idx < TOTAL_SENTENCES; s++) {
+      const part = Math.random();
+      let px = 0, py = 0, pz = 0;
+      let q;
+      const c = new THREE.Color();
+
+      if (part < 0.52) {
+        const t = Math.random();
+        py = 2.6 - t * 11.4;
+        const bendX = Math.sin(t * Math.PI * 0.85) * 0.42;
+        const bendZ = Math.cos(t * Math.PI * 0.6) * 0.22 - 0.22;
+        const theta = Math.random() * Math.PI * 2;
+        const radius = 0.16 + (1 - t) * 0.13;
+        px = bendX + Math.cos(theta) * radius;
+        pz = bendZ + Math.sin(theta) * radius;
+
+        q = computeOrientation(new THREE.Vector3(px, py, pz), new THREE.Vector3(Math.cos(theta), 0.15, Math.sin(theta)), 0);
+        c.copy(stemDark).lerp(stemBright, 0.40 + Math.random() * 0.45);
+        aScale[idx] = 0.40;
+      } else {
+        const leafGroup = s % 3;
+        const leafConfigs = [
+          { yBase: 0.7, angle: 0.15, len: 2.7, width: 0.92, tilt: 0.2 },
+          { yBase: -1.4, angle: Math.PI + 0.35, len: 3.0, width: 1.0, tilt: -0.25 },
+          { yBase: -3.7, angle: -0.45, len: 2.6, width: 0.88, tilt: -0.35 }
+        ];
+        const cfg = leafConfigs[leafGroup];
+        const u = Math.pow(Math.random(), 0.75);
+        const side = (Math.random() * 2 - 1);
+        const leafEnvelope = Math.sin(u * Math.PI) * cfg.width;
+
+        const localLen = u * cfg.len;
+        const localWid = side * leafEnvelope;
+        const archY = Math.sin(u * Math.PI * 0.85) * 0.52 - u * 0.42 + cfg.tilt * u;
+
+        const cosA = Math.cos(cfg.angle);
+        const sinA = Math.sin(cfg.angle);
+        px = cosA * localLen - sinA * localWid;
+        pz = sinA * localLen + cosA * localWid;
+        py = cfg.yBase + archY;
+
+        q = computeOrientation(new THREE.Vector3(px, py, pz), new THREE.Vector3(0, 1, 0.25).normalize(), cfg.angle * 0.4);
+        c.copy(stemDark).lerp(stemBright, 0.48 + u * 0.52);
+        aScale[idx] = 0.46 + u * 0.20;
+      }
+
+      aStartPos.set([px, -9.8, pz], idx * 3);
+      aBudPos.set([px, py, pz], idx * 3);
+      aBloomPos.set([px, py, pz], idx * 3);
+
+      aBudQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+      aBloomQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+
+      aColor.set([c.r, c.g, c.b], idx * 3);
+      const phraseIdx = pickPhraseIndex(false);
+      const isHigh = (phraseIdx === 0 || phraseIdx === 1) ? 1.0 : 0.0;
+      aPhraseIdx[idx] = phraseIdx;
+      aIsHighlight[idx] = isHigh;
+      if (isHigh > 0.5) aScale[idx] *= 1.28;
+      aDelay[idx] = (2.6 - py) / 11.6;
+      aIsStem[idx] = 1.0;
+
+      idx++;
+    }
+
+    instancedGeo.setAttribute('aStartPos', new THREE.InstancedBufferAttribute(aStartPos, 3));
+    instancedGeo.setAttribute('aBudPos', new THREE.InstancedBufferAttribute(aBudPos, 3));
+    instancedGeo.setAttribute('aBloomPos', new THREE.InstancedBufferAttribute(aBloomPos, 3));
+    instancedGeo.setAttribute('aBudQuat', new THREE.InstancedBufferAttribute(aBudQuat, 4));
+    instancedGeo.setAttribute('aBloomQuat', new THREE.InstancedBufferAttribute(aBloomQuat, 4));
+    instancedGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(aColor, 3));
+    instancedGeo.setAttribute('aPhraseIdx', new THREE.InstancedBufferAttribute(aPhraseIdx, 1));
+    instancedGeo.setAttribute('aScale', new THREE.InstancedBufferAttribute(aScale, 1));
+    instancedGeo.setAttribute('aDelay', new THREE.InstancedBufferAttribute(aDelay, 1));
+    instancedGeo.setAttribute('aIsStem', new THREE.InstancedBufferAttribute(aIsStem, 1));
+    instancedGeo.setAttribute('aIsHighlight', new THREE.InstancedBufferAttribute(aIsHighlight, 1));
+    instancedGeo.instanceCount = TOTAL_SENTENCES;
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uBloomProgress: { value: 0 },
+      uStemProgress: { value: 0 },
+      uAtlas: { value: atlas.texture },
+      uCols: { value: atlas.cols },
+      uRows: { value: atlas.rows }
+    };
+
+    // NormalBlending with crisp alpha cutoff prevents white wash-out and keeps 4K/8K text sharp
+    const flowerMaterial = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.NormalBlending
+    });
+
+    const flowerMesh = new THREE.Mesh(instancedGeo, flowerMaterial);
+    flowerMesh.frustumCulled = false;
+    scene.add(flowerMesh);
+
+    // Subtle floating stardust
+    const starCount = 420;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 65;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 55;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 65;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.32 });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    // DOM references
+    const sentenceEl = document.getElementById('sentence-count');
+    const langEl = document.getElementById('lang-count');
+    const timerEl = document.getElementById('timer-display');
+    const quoteEl = document.getElementById('quote-overlay');
+    const btnBud = document.getElementById('btn-bud');
+    const btnStem = document.getElementById('btn-stem');
+    const btnBloom = document.getElementById('btn-bloom');
+    const btnQuote = document.getElementById('btn-quote');
+
+    let elapsed = 0;
+    let userInteracting = false;
+    controls.addEventListener('start', () => { userInteracting = true; });
+
+    document.querySelectorAll('.stage-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        elapsed = parseFloat(btn.dataset.time);
+        userInteracting = false;
+      });
+    });
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      const t = elapsed;
+
+      uniforms.uTime.value = t;
+      uniforms.uStemProgress.value = smoothstep(1.2, 5.2, t);
+      uniforms.uBloomProgress.value = smoothstep(3.5, 9.2, t);
+
+      const sentProgress = smoothstep(0.0, 8.2, t);
+      const currentSentences = Math.floor(sentProgress * TOTAL_SENTENCES);
+      const currentLangs = Math.min(117, Math.floor(smoothstep(0.0, 2.2, t) * 117));
+      sentenceEl.textContent = currentSentences.toLocaleString();
+      langEl.textContent = currentLangs;
+
+      const sec = Math.min(24, Math.floor(t % 25));
+      timerEl.textContent = `00:${sec.toString().padStart(2, '0')}`;
+
+      btnBud.className = t < 2.5 ? 'stage-btn active' : 'stage-btn done';
+      btnStem.className = (t >= 2.5 && t < 5.5) ? 'stage-btn active' : (t >= 5.5 ? 'stage-btn done' : 'stage-btn');
+      btnBloom.className = (t >= 5.5 && t < 17.5) ? 'stage-btn active' : (t >= 17.5 ? 'stage-btn done' : 'stage-btn');
+      btnQuote.className = t >= 17.5 ? 'stage-btn active' : 'stage-btn';
+
+      if (t >= 17.8) {
+        quoteEl.classList.add('visible');
+      } else {
+        quoteEl.classList.remove('visible');
+      }
+
+      if (!userInteracting) {
+        const portraitFactor = window.innerHeight > window.innerWidth ? 1.25 : 1.0;
+
+        if (t < 9.5) {
+          const angle = t * 0.28;
+          const radius = (19.5 - smoothstep(0, 9.5, t) * 4.2) * portraitFactor;
+          const camY = 6.5 + smoothstep(4.0, 9.5, t) * 4.0;
+          camera.position.set(Math.sin(angle) * radius, camY, Math.cos(angle) * radius);
+          controls.target.set(0, 2.3, 0);
+        } else if (t >= 9.5 && t < 16.0) {
+          // Close-up macro dive so Bangla & English sentences are crystal clear
+          const zoomIn = smoothstep(9.5, 11.2, t);
+          const zoomOut = smoothstep(14.3, 16.0, t);
+          const macroFactor = zoomIn * (1.0 - zoomOut);
+
+          const macroPos = new THREE.Vector3(1.8, 4.8, 5.2);
+          const macroTarget = new THREE.Vector3(0.4, 3.2, 0.8);
+
+          const orbitAngle = t * 0.28;
+          const wideR = 15.3 * portraitFactor;
+          const widePos = new THREE.Vector3(Math.sin(orbitAngle) * wideR, 8.5, Math.cos(orbitAngle) * wideR);
+          const wideTarget = new THREE.Vector3(0, 2.2, 0);
+
+          camera.position.lerpVectors(widePos, macroPos, macroFactor);
+          controls.target.lerpVectors(wideTarget, macroTarget, macroFactor);
+        } else {
+          // Pull back to frame the full rose, stem, leaves, and quote cleanly inside screen
+          const pull = smoothstep(16.0, 20.5, t);
+          const slowAngle = 16.0 * 0.28 + (t - 16.0) * 0.14;
+          const radius = (15.5 + pull * 8.5) * portraitFactor;
+          const camY = 8.2 - pull * 4.2;
+          camera.position.set(Math.sin(slowAngle) * radius, camY, Math.cos(slowAngle) * radius);
+          controls.target.set(0, 2.0 - pull * 3.2, 0);
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      const portrait = window.innerHeight > window.innerWidth;
+      camera.fov = portrait ? 48 : 40;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
