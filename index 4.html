@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Language_of_Love — 22,186 Sentences for Sania</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Bengali:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020203;
+      color: #f4f4f6;
+      font-family: 'JetBrains Mono', monospace;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Top-left HUD matching demo video */
+    .hud-top {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .stat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: #8c8f9c;
+      text-transform: lowercase;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-total {
+      font-size: 13px;
+      font-weight: 400;
+      color: #7c7f8c;
+      margin-left: 3px;
+    }
+
+    /* Quote overlay matching 00:23-00:24 */
+    .quote-overlay {
+      position: fixed;
+      left: 50%;
+      bottom: 66px;
+      transform: translateX(-50%) translateY(8px);
+      z-index: 10;
+      width: 92%;
+      max-width: 560px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.3s ease, transform 1.3s ease;
+    }
+
+    .quote-overlay.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .quote-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(19px, 4.3vw, 25px);
+      line-height: 1.35;
+      color: #f5f2f4;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.98), 0 0 24px rgba(232, 93, 142, 0.3);
+    }
+
+    /* Bottom timeline bar matching demo video */
+    .hud-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      padding: 10px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to top, rgba(2, 2, 3, 0.95) 50%, rgba(2, 2, 3, 0));
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .stages {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stage-btn {
+      background: none;
+      border: none;
+      color: #6b6e7b;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.25s ease;
+    }
+
+    .stage-btn .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3a3c46;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stage-btn.done {
+      color: #b8bac4;
+    }
+
+    .stage-btn.done .dot {
+      background: #e25a8c;
+    }
+
+    .stage-btn.active {
+      color: #ffffff;
+    }
+
+    .stage-btn.active .dot {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .timer-display {
+      font-size: 12px;
+      color: #7d808c;
+      letter-spacing: 0.04em;
+    }
+
+    .hint {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 10;
+      font-size: 10px;
+      color: #5b5e6b;
+      text-align: right;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="hud-top">
+    <div class="stat-group">
+      <div class="stat-label">sentences</div>
+      <div>
+        <span class="stat-value" id="sentence-count">0</span>
+        <span class="stat-total">/ 22,186</span>
+      </div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-label">languages</div>
+      <div>
+        <span class="stat-value" id="lang-count">0</span>
+        <span class="stat-total">/ 117</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">drag to orbit · pinch/scroll to zoom</div>
+
+  <div class="quote-overlay" id="quote-overlay">
+    <p class="quote-text">
+      Love has no language,<br />
+      yet every language knows how to express it.
+    </p>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="stages">
+      <button class="stage-btn active" data-time="0.2" id="btn-bud"><span class="dot"></span>bud</button>
+      <button class="stage-btn" data-time="3.5" id="btn-stem"><span class="dot"></span>stem</button>
+      <button class="stage-btn" data-time="7.0" id="btn-bloom"><span class="dot"></span>bloom</button>
+      <button class="stage-btn" data-time="22.5" id="btn-quote"><span class="dot"></span>quote</button>
+    </div>
+    <div class="timer-display" id="timer-display">00:00</div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Exact 117 languages from video_1.mp4 with "Sania" added
+    const LOVE_PHRASES = [
+      "I Love You Sania", "আমি তোমাকে ভালোবাসি সানিয়া",
+      "मैं तुमसे प्यार करता हूँ सानिया", "Je t'aime Sania", "Te amo Sania", "Eu te amo Sania",
+      "Ti amo Sania", "Ich liebe dich Sania", "Я тебя люблю Саня", "사랑합니다 사니아",
+      "我爱你 萨尼亚", "أنا أحبك سانيا", "Seni seviyorum Sania", "Σ' αγαπώ Σάνια",
+      "Ik hou van jou Sania", "Aku cinta kamu Sania", "मैं तुमसे प्यार करता हूँ सानिया",
+      "नेपाली: म तिमीलाई माया गर्छु सानिया", "நான் உன்னை காதலிக்கிறேன் சானியா",
+      "నేను నిన్ను ప్రేమిస్తున్నాను సానియా", "હું તને પ્રેમ કરું છું સાનિયા",
+      "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಸಾನಿಯಾ", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു സാനിയ",
+      "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਸਾਨੀਆ", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ ସାନିଆ", "মই তোমাক ভাল পাওঁ ছানিয়া",
+      "من دوستت دارم سانیا", "אני אוהב אותך סניה", "ខ្ញុំស្រឡាញ់អ្នក សានីយ៉ា",
+      "ម៉ាឡេ: Saya cintakan awak Sania", "Anh yêu em Sania", "Mahal kita Sania",
+      "Nakupenda Sania", "Ngiyakuthanda Sania", "Kocham Cię Sania", "Miluji tě Sania",
+      "Szeretlek Sania", "Te iubesc Sania", "Jeg elsker deg Sania", "Jag älskar dig Sania",
+      "Jeg elsker dig Sania", "Minä rakastan sinua Sania", "Ég elska þig Sania",
+      "Tá grá agam duit Sania", "Rwy'n dy garu di Sania", "T'estimo Sania",
+      "Aloha au iā 'oe Sania", "Kei te aroha au ki a koe Sania", "Mi amas vin Sania",
+      "अहं त्वयि स्निह्यामि सानिया", "ຂ້ອຍຮັກເຈົ້າ ຊາເນຍ", "ချစ်တယ် ဆာနီယာ",
+      "زه تا سره مینه لرم سانیا", "איך האב דיך ליב סאַניאַ", "Ek het jou lief Sania",
+      "Të dua Sania", "Maite zaitut Sania", "Я цябе кахаю Саня", "Обичам те Саня",
+      "Volim te Sania", "Те сакам Сања", "Ľúbim ťa Sania", "Ljubim te Sania",
+      "Ma armastan sind Sania", "Es tevi mīlu Sania", "Aš tave myliu Sania",
+      "Quérote Sania", "Ech hunn dech gär Sania", "Inħobbok Sania",
+      "Tha gaol agam ort Sania", "Eg elski teg Sania", "Da garout a ran Sania",
+      "T'aimi Sania", "Ti tengu caru Sania", "Ik hâld fan dy Sania",
+      "Ina son ka Sania", "Waan ku jeclahay Sania", "Ndiyakuthanda Sania",
+      "Tiako ianao Sania", "Ndagukunda Sania", "Ke a go rata Sania",
+      "Ndinokuda Sania", "Ndimakukonda Sania", "Nalingi yo Sania",
+      "Gano la maḥ Sania", "Sin jaalladha Sania", "Mən səni sevirəm Sania",
+      "Мен сени севаман Сания", "Мен сені сүйемін Сания", "Мен сени сүйөм Сания",
+      "Ман туро дӯст медорам Сания", "Мин сине яратам Сания", "Men seni söýýärin Sania",
+      "Ez ji te hez dikim Sania", "Aku tresna marang kowe Sania",
+      "Abdi bogoh ka anjeun Sania", "Gihigugma tika Sania", "Ou te alofa ia te oe Sania",
+      "ʻOku ou ʻofa atu Sania", "Au domoni iko Sania", "Mwen renmen ou Sania",
+      "Munakuyki Sania", "Rohayhu Sania", "Chan rak khun Sania", "Kuv hlub koj Sania",
+      "Mo nifẹ rẹ Sania", "A hụrụ m gị n'anya Sania", "Bwaan ku jeclahay Sania",
+      "Мин һине яратам Сания", "Mi kulangi Sania", "Sapo lo mah Sania",
+      "Kea u rata Sania", "Ngiyakutsandza Sania", "Ndikukonda Sania",
+      "მე შენ მიყვარხარ სანია", "Ես քեզ սիրում եմ Սանիա", "მე მიყვარხარ სანია"
+    ];
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020203);
+
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const camera = new THREE.PerspectiveCamera(isPortrait ? 46 : 38, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 4.5, isPortrait ? 27 : 21);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      precision: 'highp'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 2, 3));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.minDistance = 1.6;
+    controls.maxDistance = 45;
+    controls.target.set(0, 1.5, 0);
+
+    // Ultra-crisp 4K Texture Atlas (4096 x 4200px) - Zero overlap inside cells
+    function createUltraSharpAtlas() {
+      const cols = 4;
+      const rows = 30;
+      const maxTex = renderer.capabilities.maxTextureSize || 4096;
+      const texW = Math.min(maxTex, 4096);
+      const cellW = Math.floor(texW / cols); // 1024px wide
+      const cellH = Math.floor(cellW * 0.14); // 143px tall
+      const canvas = document.createElement('canvas');
+      canvas.width = cols * cellW;
+      canvas.height = rows * cellH;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < LOVE_PHRASES.length; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const cx = col * cellW + cellW * 0.5;
+        const cy = row * cellH + cellH * 0.5;
+
+        const text = LOVE_PHRASES[i];
+        const isPrimary = (i === 0 || i === 1);
+        const fontSize = isPrimary ? 54 : (text.length > 24 ? 42 : 48);
+
+        ctx.font = `600 ${fontSize}px "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+
+        // Clean thin dark halo so letters stay crisp on top of darker petals without thick black boxes
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(2, 2, 3, 0.85)';
+        ctx.strokeText(text, cx, cy);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(text, cx, cy);
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      texture.generateMipmaps = true;
+      texture.needsUpdate = true;
+      return { texture, cols, rows };
+    }
+
+    const atlas = createUltraSharpAtlas();
+
+    const vertexShader = /* glsl */`
+      attribute vec3 aStartPos;
+      attribute vec3 aBudPos;
+      attribute vec3 aBloomPos;
+      attribute vec4 aBudQuat;
+      attribute vec4 aBloomQuat;
+      attribute vec3 aColor;
+      attribute float aPhraseIdx;
+      attribute float aScale;
+      attribute float aDelay;
+      attribute float aIsStem;
+      attribute float aIsHighlight;
+
+      uniform float uTime;
+      uniform float uBloomProgress;
+      uniform float uStemProgress;
+      uniform float uCols;
+      uniform float uRows;
+
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vHighlight;
+
+      vec3 applyQuat(vec3 v, vec4 q) {
+        return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+      }
+
+      vec4 slerp(vec4 q1, vec4 q2, float t) {
+        float cosHalfTheta = dot(q1, q2);
+        if (cosHalfTheta < 0.0) {
+          q2 = -q2;
+          cosHalfTheta = -cosHalfTheta;
+        }
+        if (cosHalfTheta >= 0.999) {
+          return normalize(mix(q1, q2, t));
+        }
+        float halfTheta = acos(cosHalfTheta);
+        float sinHalfTheta = sqrt(1.0 - cosHalfTheta * cosHalfTheta);
+        float ratioA = sin((1.0 - t) * halfTheta) / sinHalfTheta;
+        float ratioB = sin(t * halfTheta) / sinHalfTheta;
+        return q1 * ratioA + q2 * ratioB;
+      }
+
+      float easeOutCubic(float x) {
+        return 1.0 - pow(1.0 - x, 3.0);
+      }
+
+      float easeInOutCubic(float x) {
+        return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) / 2.0;
+      }
+
+      void main() {
+        float col = mod(aPhraseIdx, uCols);
+        float row = floor(aPhraseIdx / uCols);
+        float u0 = col / uCols;
+        float u1 = (col + 1.0) / uCols;
+        float v1 = 1.0 - (row / uRows);
+        float v0 = 1.0 - ((row + 1.0) / uRows);
+        vUv = vec2(mix(u0, u1, uv.x), mix(v0, v1, uv.y));
+
+        vec3 finalPos;
+        vec4 finalQuat;
+        float alpha = 1.0;
+
+        if (aIsStem > 0.5) {
+          float growT = clamp((uStemProgress - aDelay * 0.45) / 0.55, 0.0, 1.0);
+          float e = easeOutCubic(growT);
+          finalPos = mix(vec3(0.0, -7.8, 0.0), aBloomPos, e);
+          finalQuat = aBloomQuat;
+          alpha = smoothstep(0.0, 0.25, growT);
+        } else {
+          // 0:00 -> 0:03.5: horizontal swirling ribbons converging into upright bud
+          float gatherT = clamp((uTime * 0.36 - aDelay * 0.48), 0.0, 1.0);
+          float gEase = easeOutCubic(gatherT);
+
+          float swirlAngle = (1.0 - gEase) * 3.8 + aDelay * 6.28;
+          vec3 swirledStart = vec3(
+            aStartPos.x * cos(swirlAngle) - aStartPos.z * sin(swirlAngle),
+            aStartPos.y + sin(uTime * 1.6 + aDelay * 8.0) * (1.0 - gEase) * 0.8,
+            aStartPos.x * sin(swirlAngle) + aStartPos.z * cos(swirlAngle)
+          );
+
+          vec3 budState = mix(swirledStart, aBudPos, gEase);
+          float bEase = easeInOutCubic(uBloomProgress);
+          finalPos = mix(budState, aBloomPos, bEase);
+          finalQuat = slerp(aBudQuat, aBloomQuat, bEase);
+          alpha = smoothstep(0.0, 0.15, gatherT);
+        }
+
+        // Subtle organic breathing motion
+        float wave = sin(uTime * 1.2 + finalPos.x * 0.4 + finalPos.z * 0.4) * 0.035;
+        finalPos.y += wave * uBloomProgress;
+
+        vec3 transformed = applyQuat(position * aScale, finalQuat) + finalPos;
+        vColor = aColor;
+        vAlpha = alpha;
+        vHighlight = aIsHighlight;
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+      }
+    `;
+
+    const fragmentShader = /* glsl */`
+      uniform sampler2D uAtlas;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vHighlight;
+
+      void main() {
+        vec4 tex = texture2D(uAtlas, vUv);
+        if (tex.a < 0.15 || vAlpha < 0.02) discard;
+
+        // Back-facing text is nearly invisible so mirrored reverse letters never clutter the flower
+        if (!gl_FrontFacing) discard;
+
+        if (vHighlight > 0.5) {
+          // Crisp luminous pearl-pink / white highlight for Bangla & English
+          vec3 hiColor = mix(vColor, vec3(1.0, 0.94, 0.97), 0.72);
+          gl_FragColor = vec4(hiColor * tex.rgb * 1.15, tex.a * vAlpha * 0.96);
+        } else {
+          gl_FragColor = vec4(vColor * tex.rgb * 1.08, tex.a * vAlpha * 0.85);
+        }
+      }
+    `;
+
+    // Helper: orient text so its front (+Z) faces outward/upward along the petal surface
+    // and its horizontal axis (+X) runs smoothly across the petal curvature (just like 0:10-0:13 in video_1.mp4!)
+    const dummy = new THREE.Object3D();
+    function orientOnSurface(pos, normalDir, upHint = new THREE.Vector3(0, 1, 0)) {
+      dummy.position.copy(pos);
+      dummy.up.copy(upHint).normalize();
+      dummy.lookAt(pos.clone().add(normalDir));
+      return dummy.quaternion.clone();
+    }
+
+    // Generate 22,186 structured sentence instances on clean grid rows across petals (no messy random pileups!)
+    const TOTAL_SENTENCES = 22186;
+    const PETAL_COUNT = 19386;
+    const STEM_COUNT = TOTAL_SENTENCES - PETAL_COUNT;
+
+    // Clean slender aspect ratio matching typography in video_1.mp4
+    const baseGeo = new THREE.PlaneGeometry(0.95, 0.135);
+    const instancedGeo = new THREE.InstancedBufferGeometry();
+    instancedGeo.index = baseGeo.index;
+    instancedGeo.attributes.position = baseGeo.attributes.position;
+    instancedGeo.attributes.uv = baseGeo.attributes.uv;
+
+    const aStartPos = new Float32Array(TOTAL_SENTENCES * 3);
+    const aBudPos = new Float32Array(TOTAL_SENTENCES * 3);
+    const aBloomPos = new Float32Array(TOTAL_SENTENCES * 3);
+    const aBudQuat = new Float32Array(TOTAL_SENTENCES * 4);
+    const aBloomQuat = new Float32Array(TOTAL_SENTENCES * 4);
+    const aColor = new Float32Array(TOTAL_SENTENCES * 3);
+    const aPhraseIdx = new Float32Array(TOTAL_SENTENCES);
+    const aScale = new Float32Array(TOTAL_SENTENCES);
+    const aDelay = new Float32Array(TOTAL_SENTENCES);
+    const aIsStem = new Float32Array(TOTAL_SENTENCES);
+    const aIsHighlight = new Float32Array(TOTAL_SENTENCES);
+
+    // Exact color palette from video_1.mp4: deep burgundy core -> dusty rose -> soft pastel pink rim
+    const colorCore = new THREE.Color(0x6e1435);
+    const colorMid = new THREE.Color(0xc44b7a);
+    const colorTip = new THREE.Color(0xf2a7c3);
+    const colorCenterGreen = new THREE.Color(0x52a875);
+
+    const stemDark = new THREE.Color(0x1e5c3a);
+    const stemBright = new THREE.Color(0x4ade80);
+
+    function pickPhrase(isPrimaryRow) {
+      if (isPrimaryRow || Math.random() < 0.28) {
+        return Math.random() < 0.5 ? 0 : 1; // 0 = "I Love You Sania", 1 = "আমি তোমাকে ভালোবাসি সানিয়া"
+      }
+      return 2 + Math.floor(Math.random() * (LOVE_PHRASES.length - 2));
+    }
+
+    let idx = 0;
+
+    // 1. Structured Concentric Rose Petals (19,386 sentences arranged in neat parallel curved lines!)
+    // Structured rows are the key to making every single word crisp and readable like 0:10-0:13 in video_1.mp4
+    const layers = 11;
+    const petalsPerLayerList = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]; // 110 sculpted petals total
+    const rowsPerPetal = 16;
+    const colsPerRow = 11; // 110 * 16 * 11 = 19,360 + 26 = 19,386 exact!
+
+    for (let l = 0; l < layers; l++) {
+      const layerFrac = l / (layers - 1); // 0 = innermost, 1 = outermost
+      const numPetals = petalsPerLayerList[l];
+
+      for (let p = 0; p < numPetals; p++) {
+        const baseAngle = l * 2.39996 + (p / numPetals) * Math.PI * 2;
+
+        for (let r = 0; r < rowsPerPetal; r++) {
+          // v from petal base (0.08) to outer rim (1.0)
+          const v = 0.08 + (r / (rowsPerPetal - 1)) * 0.92;
+          const isHighlightRow = (r % 3 === 1); // Every 3rd curved line across the petal highlights Bangla/English!
+
+          for (let c = 0; c < colsPerRow && idx < PETAL_COUNT; c++) {
+            // u across petal width [-0.92 .. +0.92]
+            const u = ((c / (colsPerRow - 1)) * 2 - 1) * 0.92;
+
+            // Rose petal silhouette: rounded heart/cup shape
+            const petalWidth = Math.sin(Math.pow(v, 0.78) * Math.PI * 0.92) * (0.42 + layerFrac * 0.52);
+            const angularSpan = u * petalWidth * (0.85 - layerFrac * 0.22);
+            const theta = baseAngle + angularSpan;
+
+            // --- STATE 1: TIGHT UPRIGHT ROSEBUD (0:03 - 0:05) ---
+            const budRadius = 0.22 + layerFrac * 1.25 + Math.sin(v * Math.PI) * 0.35;
+            const budY = 2.0 + v * (3.1 - layerFrac * 0.45) - Math.pow(u, 2) * 0.22;
+            const bx = Math.cos(theta) * budRadius;
+            const bz = Math.sin(theta) * budRadius;
+
+            // --- STATE 2: FULL LUSH BLOOMING ROSE (0:07 - 0:24) ---
+            // Smooth radial opening with realistic cupped curvature & gentle outer lip curl
+            const innerR = 0.35 + Math.pow(layerFrac, 0.92) * 2.65;
+            const petalLen = 1.45 + layerFrac * 2.35;
+            const bloomRadius = innerR + v * petalLen;
+
+            const cupLift = Math.sin(v * Math.PI * 0.85) * (1.25 - layerFrac * 0.55);
+            const outerDroop = Math.pow(v, 2.6) * layerFrac * 1.45;
+            const uBowl = (1.0 - u * u) * 0.28 * (1.0 - layerFrac * 0.4);
+            const bloomY = 2.85 + cupLift - layerFrac * 1.25 - outerDroop + uBowl;
+
+            const fx = Math.cos(theta) * bloomRadius;
+            const fz = Math.sin(theta) * bloomRadius;
+
+            // --- STATE 0: HORIZONTAL SWIRLING STREAMS (0:00 - 0:02.5) ---
+            const startR = 7.5 + (l * 0.65) + (c * 0.35) + Math.random() * 4.5;
+            const startAngle = theta + (1.0 - layerFrac) * 2.5;
+            aStartPos[idx * 3] = Math.cos(startAngle) * startR;
+            aStartPos[idx * 3 + 1] = 1.8 + (v - 0.5) * 6.5 + (Math.random() - 0.5) * 1.2;
+            aStartPos[idx * 3 + 2] = Math.sin(startAngle) * startR;
+
+            aBudPos[idx * 3] = bx;
+            aBudPos[idx * 3 + 1] = budY;
+            aBudPos[idx * 3 + 2] = bz;
+
+            aBloomPos[idx * 3] = fx;
+            aBloomPos[idx * 3 + 1] = bloomY;
+            aBloomPos[idx * 3 + 2] = fz;
+
+            // Surface normal & tangent alignment so text flows cleanly along the petal curve
+            const budNormal = new THREE.Vector3(Math.cos(theta), 0.25, Math.sin(theta)).normalize();
+            const qBud = orientOnSurface(new THREE.Vector3(bx, budY, bz), budNormal, new THREE.Vector3(0, 1, 0));
+
+            // Bloom normal tilts upward so top-down camera (0:07-0:13) & side camera (0:20-0:24) see front faces clearly
+            const upTilt = 1.15 - layerFrac * 0.55 - v * 0.35;
+            const bloomNormal = new THREE.Vector3(Math.cos(theta), Math.max(0.22, upTilt), Math.sin(theta)).normalize();
+            const qBloom = orientOnSurface(new THREE.Vector3(fx, bloomY, fz), bloomNormal, new THREE.Vector3(0, 1, 0));
+
+            aBudQuat.set([qBud.x, qBud.y, qBud.z, qBud.w], idx * 4);
+            aBloomQuat.set([qBloom.x, qBloom.y, qBloom.z, qBloom.w], idx * 4);
+
+            // Color shading: subtle radial & petal-edge gradient matching video_1.mp4
+            const col = new THREE.Color();
+            if (l === 0 && v < 0.28) {
+              col.copy(colorCenterGreen).lerp(colorCore, v / 0.28);
+            } else if (v < 0.58) {
+              col.copy(colorCore).lerp(colorMid, v / 0.58);
+            } else {
+              col.copy(colorMid).lerp(colorTip, (v - 0.58) / 0.42);
+            }
+            // Slight darkening in inner crevices for 3D depth between petals
+            col.multiplyScalar(0.75 + 0.32 * v + 0.12 * layerFrac);
+
+            aColor.set([col.r, col.g, col.b], idx * 3);
+
+            const phraseIdx = pickPhrase(isHighlightRow);
+            const isHigh = (phraseIdx === 0 || phraseIdx === 1) ? 1.0 : 0.0;
+            aPhraseIdx[idx] = phraseIdx;
+            aIsHighlight[idx] = isHigh;
+
+            // Proportional scaling along petal width so words never collide or overlap each other
+            const arcSpacing = (bloomRadius * petalWidth * 1.45) / colsPerRow;
+            const baseWordScale = Math.min(0.88, Math.max(0.32, arcSpacing * 1.05));
+            aScale[idx] = isHigh > 0.5 ? baseWordScale * 1.18 : baseWordScale * 0.95;
+
+            aDelay[idx] = layerFrac * 0.55 + (1.0 - v) * 0.25 + (p / numPetals) * 0.2;
+            aIsStem[idx] = 0.0;
+
+            idx++;
+          }
+        }
+      }
+    }
+
+    // Fill remaining 26 inner stamen words
+    while (idx < PETAL_COUNT) {
+      const a = (idx / 26) * Math.PI * 2;
+      const r = 0.22;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      const y = 2.85;
+      aStartPos.set([x * 18, y + 2, z * 18], idx * 3);
+      aBudPos.set([x, y + 0.8, z], idx * 3);
+      aBloomPos.set([x, y, z], idx * 3);
+      const q = orientOnSurface(new THREE.Vector3(x, y, z), new THREE.Vector3(x, 1, z).normalize());
+      aBudQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+      aBloomQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+      aColor.set([colorCenterGreen.r, colorCenterGreen.g, colorCenterGreen.b], idx * 3);
+      aPhraseIdx[idx] = idx % 2;
+      aIsHighlight[idx] = 1.0;
+      aScale[idx] = 0.36;
+      aDelay[idx] = 0.1;
+      aIsStem[idx] = 0.0;
+      idx++;
+    }
+
+    // 2. Green Stem & 3 Sculpted Leaves (2,800 sentences, matching 0:15-0:24 in video_1.mp4)
+    for (let s = 0; s < STEM_COUNT && idx < TOTAL_SENTENCES; s++) {
+      const part = Math.random();
+      let px = 0, py = 0, pz = 0;
+      let q;
+      const c = new THREE.Color();
+
+      if (part < 0.52) {
+        // Slender cylindrical green stem from y = 2.2 down to y = -7.2
+        const t = Math.random();
+        py = 2.2 - t * 9.4;
+        const bendX = Math.sin(t * Math.PI * 0.85) * 0.35;
+        const bendZ = Math.cos(t * Math.PI * 0.6) * 0.18 - 0.18;
+        const theta = Math.random() * Math.PI * 2;
+        const radius = 0.14 + (1 - t) * 0.10;
+        px = bendX + Math.cos(theta) * radius;
+        pz = bendZ + Math.sin(theta) * radius;
+
+        q = orientOnSurface(new THREE.Vector3(px, py, pz), new THREE.Vector3(Math.cos(theta), 0.1, Math.sin(theta)));
+        c.copy(stemDark).lerp(stemBright, 0.35 + Math.random() * 0.45);
+        aScale[idx] = 0.34;
+      } else {
+        // 3 Rose Leaves matching the exact layout at 00:24 of video_1.mp4:
+        // Upper-right leaf, middle-left leaf, lower-left leaf
+        const leafGroup = s % 3;
+        const leafConfigs = [
+          { yBase: 0.4, angle: 0.1, len: 2.35, width: 0.72, tilt: 0.18 },
+          { yBase: -1.6, angle: Math.PI + 0.25, len: 2.55, width: 0.82, tilt: -0.22 },
+          { yBase: -3.5, angle: Math.PI - 0.35, len: 2.25, width: 0.72, tilt: -0.32 }
+        ];
+        const cfg = leafConfigs[leafGroup];
+        const u = Math.pow(Math.random(), 0.75);
+        const side = (Math.random() * 2 - 1);
+        const leafEnvelope = Math.sin(u * Math.PI) * cfg.width;
+
+        const localLen = u * cfg.len;
+        const localWid = side * leafEnvelope;
+        const archY = Math.sin(u * Math.PI * 0.85) * 0.45 - u * 0.38 + cfg.tilt * u;
+
+        const cosA = Math.cos(cfg.angle);
+        const sinA = Math.sin(cfg.angle);
+        px = cosA * localLen - sinA * localWid;
+        pz = sinA * localLen + cosA * localWid;
+        py = cfg.yBase + archY;
+
+        q = orientOnSurface(new THREE.Vector3(px, py, pz), new THREE.Vector3(0, 0.95, 0.3).normalize());
+        c.copy(stemDark).lerp(stemBright, 0.45 + u * 0.55);
+        aScale[idx] = 0.38 + u * 0.16;
+      }
+
+      aStartPos.set([px, -7.8, pz], idx * 3);
+      aBudPos.set([px, py, pz], idx * 3);
+      aBloomPos.set([px, py, pz], idx * 3);
+
+      aBudQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+      aBloomQuat.set([q.x, q.y, q.z, q.w], idx * 4);
+
+      aColor.set([c.r, c.g, c.b], idx * 3);
+      const phraseIdx = pickPhrase(false);
+      const isHigh = (phraseIdx === 0 || phraseIdx === 1) ? 1.0 : 0.0;
+      aPhraseIdx[idx] = phraseIdx;
+      aIsHighlight[idx] = isHigh;
+      aDelay[idx] = (2.2 - py) / 9.8;
+      aIsStem[idx] = 1.0;
+
+      idx++;
+    }
+
+    instancedGeo.setAttribute('aStartPos', new THREE.InstancedBufferAttribute(aStartPos, 3));
+    instancedGeo.setAttribute('aBudPos', new THREE.InstancedBufferAttribute(aBudPos, 3));
+    instancedGeo.setAttribute('aBloomPos', new THREE.InstancedBufferAttribute(aBloomPos, 3));
+    instancedGeo.setAttribute('aBudQuat', new THREE.InstancedBufferAttribute(aBudQuat, 4));
+    instancedGeo.setAttribute('aBloomQuat', new THREE.InstancedBufferAttribute(aBloomQuat, 4));
+    instancedGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(aColor, 3));
+    instancedGeo.setAttribute('aPhraseIdx', new THREE.InstancedBufferAttribute(aPhraseIdx, 1));
+    instancedGeo.setAttribute('aScale', new THREE.InstancedBufferAttribute(aScale, 1));
+    instancedGeo.setAttribute('aDelay', new THREE.InstancedBufferAttribute(aDelay, 1));
+    instancedGeo.setAttribute('aIsStem', new THREE.InstancedBufferAttribute(aIsStem, 1));
+    instancedGeo.setAttribute('aIsHighlight', new THREE.InstancedBufferAttribute(aIsHighlight, 1));
+    instancedGeo.instanceCount = TOTAL_SENTENCES;
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uBloomProgress: { value: 0 },
+      uStemProgress: { value: 0 },
+      uAtlas: { value: atlas.texture },
+      uCols: { value: atlas.cols },
+      uRows: { value: atlas.rows }
+    };
+
+    const flowerMaterial = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      blending: THREE.NormalBlending
+    });
+
+    const flowerMesh = new THREE.Mesh(instancedGeo, flowerMaterial);
+    flowerMesh.frustumCulled = false;
+    scene.add(flowerMesh);
+
+    // Subtle background stars matching video_1.mp4
+    const starCount = 360;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 60;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 50;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.075, transparent: true, opacity: 0.35 });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    // HUD & Timeline sync matching video_1.mp4 second-by-second
+    const sentenceEl = document.getElementById('sentence-count');
+    const langEl = document.getElementById('lang-count');
+    const timerEl = document.getElementById('timer-display');
+    const quoteEl = document.getElementById('quote-overlay');
+    const btnBud = document.getElementById('btn-bud');
+    const btnStem = document.getElementById('btn-stem');
+    const btnBloom = document.getElementById('btn-bloom');
+    const btnQuote = document.getElementById('btn-quote');
+
+    let elapsed = 0;
+    let userInteracting = false;
+    controls.addEventListener('start', () => { userInteracting = true; });
+
+    document.querySelectorAll('.stage-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        elapsed = parseFloat(btn.dataset.time);
+        userInteracting = false;
+      });
+    });
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      const t = elapsed;
+
+      uniforms.uTime.value = t;
+      uniforms.uStemProgress.value = smoothstep(0.5, 4.5, t);
+      uniforms.uBloomProgress.value = smoothstep(4.2, 8.8, t);
+
+      // Exact sentence counter curve from video_1.mp4: reaches 22,186 at 00:10
+      const sentProgress = Math.pow(smoothstep(0.0, 10.0, t), 0.58);
+      const currentSentences = Math.floor(sentProgress * TOTAL_SENTENCES);
+      const currentLangs = Math.min(117, Math.floor(smoothstep(0.0, 1.5, t) * 117));
+      sentenceEl.textContent = currentSentences.toLocaleString();
+      langEl.textContent = currentLangs;
+
+      const sec = Math.min(24, Math.floor(t % 25));
+      timerEl.textContent = `00:${sec.toString().padStart(2, '0')}`;
+
+      btnBud.className = t < 3.0 ? 'stage-btn active' : 'stage-btn done';
+      btnStem.className = (t >= 3.0 && t < 5.5) ? 'stage-btn active' : (t >= 5.5 ? 'stage-btn done' : 'stage-btn');
+      btnBloom.className = (t >= 5.5 && t < 22.0) ? 'stage-btn active' : (t >= 22.0 ? 'stage-btn done' : 'stage-btn');
+      btnQuote.className = t >= 22.0 ? 'stage-btn active' : 'stage-btn';
+
+      if (t >= 22.2) {
+        quoteEl.classList.add('visible');
+      } else {
+        quoteEl.classList.remove('visible');
+      }
+
+      // Exact camera choreography from video_1.mp4
+      if (!userInteracting) {
+        const portraitScale = window.innerHeight > window.innerWidth ? 1.28 : 1.0;
+
+        if (t < 6.5) {
+          // 00:00 -> 00:06: Front-angled view of swirling words -> bud -> stem -> bloom opening
+          const angle = t * 0.16;
+          const r = (18.5 - smoothstep(0, 6.5, t) * 3.0) * portraitScale;
+          const y = 3.2 + smoothstep(4.0, 6.5, t) * 4.5;
+          camera.position.set(Math.sin(angle) * r, y, Math.cos(angle) * r);
+          controls.target.set(0, 0.8 + smoothstep(4.0, 6.5, t) * 1.4, 0);
+        } else if (t >= 6.5 && t < 10.0) {
+          // 00:07 -> 00:09.5: Elevated bird's-eye angle looking into the blooming pink petals
+          const p = smoothstep(6.5, 9.5, t);
+          const angle = 1.04 + (t - 6.5) * 0.22;
+          const r = (15.5 - p * 5.5) * portraitScale;
+          const y = 7.7 + p * 3.8;
+          camera.position.set(Math.sin(angle) * r, y, Math.cos(angle) * r);
+          controls.target.set(0, 2.2, 0);
+        } else if (t >= 10.0 && t < 14.5) {
+          // 00:10 -> 00:14: Ultra-close macro dive reading crisp curved lines of text on the petals!
+          const zoomIn = smoothstep(10.0, 11.4, t);
+          const zoomOut = smoothstep(13.3, 14.5, t);
+          const macroT = zoomIn * (1.0 - zoomOut);
+
+          const startPos = new THREE.Vector3(Math.sin(1.8) * 10.0 * portraitScale, 11.5, Math.cos(1.8) * 10.0 * portraitScale);
+          const macroPos = new THREE.Vector3(0.8, 5.2, 3.2);
+          const macroTarget = new THREE.Vector3(0.3, 2.6, 1.4);
+
+          camera.position.lerpVectors(startPos, macroPos, macroT);
+          controls.target.lerpVectors(new THREE.Vector3(0, 2.2, 0), macroTarget, macroT);
+        } else if (t >= 14.5 && t < 17.5) {
+          // 00:15 -> 00:17: Camera sweeps down along the green stem & leaves and rises back up to the bloom
+          const sweep = smoothstep(14.5, 17.5, t);
+          const y = -1.5 + sweep * 8.5;
+          const r = (11.5 + sweep * 3.5) * portraitScale;
+          camera.position.set(Math.sin(2.1 + sweep * 0.4) * r, y, Math.cos(2.1 + sweep * 0.4) * r);
+          controls.target.set(0, -1.2 + sweep * 3.2, 0);
+        } else {
+          // 00:18 -> 00:24+: Full rose head orbiting -> pulls back at 00:22 to reveal full stem, leaves & quote
+          const pull = smoothstep(20.5, 23.5, t);
+          const orbit = 2.5 + (t - 17.5) * 0.14;
+          const r = (14.5 + pull * 6.8) * portraitScale;
+          const y = 7.0 - pull * 4.2;
+          camera.position.set(Math.sin(orbit) * r, y, Math.cos(orbit) * r);
+          controls.target.set(0, 2.0 - pull * 3.4, 0);
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      const portrait = window.innerHeight > window.innerWidth;
+      camera.fov = portrait ? 46 : 38;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
